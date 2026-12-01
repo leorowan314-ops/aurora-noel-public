@@ -34,7 +34,7 @@
 ## 这是什么
 
 - 纯静态网页：首屏核心约 1 MB，没有后端、没有数据库、没有账号，Static hosting 就能跑
-- Three.js 渲染的粒子圣诞树 + 极光夜空 + 雪地；手势模型（约 22 MB）只在点「开启手势魔法」时才加载，用鼠标 / 触摸完全不下载
+- Three.js 渲染的粒子圣诞树 + 极光夜空 + 雪地；手势模型约 22 MB，首屏稳定后自动在后台准备（开始页会显示下载进度），下过一次就缓存住；只用鼠标 / 触摸也可以什么都不下载
 - 八只空的金属相框悬浮在星河里，等你自己挑照片放进去
 - 摄像头手势：张开手掌让树打开、握拳让它收拢、捏住相框拖着摆位置、捏一下放大看
 - 没有摄像头也能玩：鼠标 / 触摸一样可以旋转、缩放、拖照片、点开看大图
@@ -83,7 +83,7 @@
 - 没有账号、没有服务端、没有统计脚本
 - 照片与说明只存在浏览器的 IndexedDB（`aurora-noel-photos`）里，大小受浏览器配额限制
 - 清除站点数据 / 换浏览器 / 无痕模式关闭后，照片会消失——这是设计如此
-- 页面本身不发起任何第三方请求（字体、模型、音乐全部本地）
+- 照片、音乐、字体都在本地打包；唯一会联网的是手势模型：首次从公共镜像（npmmirror / jsDelivr）下载，之后走浏览器缓存，失败会回退到本站自己托管的同一份文件
 
 ## 本地运行
 
@@ -110,7 +110,7 @@ npm run serve          # http://127.0.0.1:8080
 
 - [Three.js](https://threejs.org/)：粒子树、极光、雪、礼盒、3D 金属相框（ExtrudeGeometry + 拉丝贴图 + 环境反射 + 点光）
 - 自写 shader：极光带、星空、粒子闪烁
-- [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)：21 点手势识别（模型与 wasm 全部本地打包，无 CDN）
+- [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)：21 点手势识别（wasm 14.6 MB + 模型 7.8 MB；优先用 npmmirror 与 jsDelivr 的公共镜像加速，失败自动回退到 `assets/mediapipe/` 里打包的同一份文件）
 - 原生 ES Module + esbuild 打包，无框架
 - Web Audio 八音盒（默认静音，点播放器才响）
 

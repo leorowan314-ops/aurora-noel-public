@@ -217,6 +217,36 @@ export class UI {
     if (this.statusText && text) this.statusText.textContent = text;
   }
 
+  // 开始页上的手势模型下载进度（只有真正需要时才显示）
+  setModelStatus(info) {
+    const el = $("modelStatus");
+    if (!el) return;
+    if (!info) {
+      el.hidden = true;
+      return;
+    }
+    clearTimeout(this._modelHideTimer);
+    el.hidden = false;
+    if (info.error) {
+      el.dataset.state = "error";
+      el.textContent = "手势模型下载失败 · 网络好了再点一次「开启手势魔法」，鼠标照样能玩";
+      this._modelHideTimer = setTimeout(() => {
+        el.hidden = true;
+      }, 8000);
+      return;
+    }
+    if (info.done) {
+      el.dataset.state = "done";
+      el.textContent = "手势模型已就绪 ✓ 点「开启手势魔法」就能用了";
+      this._modelHideTimer = setTimeout(() => {
+        el.hidden = true;
+      }, 4000);
+      return;
+    }
+    el.dataset.state = "loading";
+    el.textContent = `手势模型下载中 ${info.percent}% · 约 22MB，只需一次`;
+  }
+
   setHint(text, sub) {
     const t = $("hintText");
     const s = $("hintSub");

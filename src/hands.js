@@ -2,8 +2,9 @@
 // 手势追踪：MediaPipe HandLandmarker（GPU→CPU 回退）
 // 输出：指针位置 / 捏合 / 手掌靠近程度 / 手部世界坐标
 // ============================================================
-import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
+import { HandLandmarker } from "@mediapipe/tasks-vision";
 import { clamp, damp, lerp, smoothstep } from "./utils.js";
+import { getMediaPipeAssets, subscribeMediaPipeProgress } from "./mp-assets.js";
 
 // 每根手指的 [中节, 指尖] 关键点下标（拇指单独处理）
 const FINGERS = [
@@ -68,7 +69,7 @@ export class HandTracker {
   }
 
   async start() {
-    this.onStatus({ state: "loading", text: "正在加载手势模型（首次约 10MB）…" });
+    this.onStatus({ state: "loading", text: "正在准备手势模型…" });
     try {
       await this._openCamera();
       await this._createLandmarker();
@@ -136,7 +137,24 @@ export class HandTracker {
       };
       modelAssetPath = toBlobUrl(embedded.task, "application/octet-stream");
     } else {
-      fileset = await FilesetResolver.forVisionTasks(this.wasmBase);
+      // 镜像优先（国内直连快），失败自动换源，成功后写入 CacheStorage
+      const unsubscribe = subscribeMediaPipeProgress((p) => {
+        if (!p || p.done || p.error) return;
+        this.onStatus({
+          state: "loading",
+          text: `正在下载手势模型 ${p.percent}% · 约 22MB（只需一次）`,
+        });
+      });
+      try {
+        const assets = await getMediaPipeAssets();
+        fileset = {
+          wasmLoaderPath: assets.loaderUrl,
+          wasmBinaryPath: assets.wasmUrl,
+        };
+        modelAssetPath = assets.taskUrl;
+      } finally {
+        unsubscribe();
+      }
     }
     const make = (delegate) =>
       HandLandmarker.createFromOptions(fileset, {

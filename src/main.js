@@ -9,6 +9,7 @@ import { FrameLayer } from "./frames.js";
 import { HandTracker } from "./hands.js";
 import { UI } from "./ui.js";
 import { ChristmasAudio } from "./audio.js";
+import { preloadMediaPipe, subscribeMediaPipeProgress, mediaPipeReady } from "./mp-assets.js";
 import { clamp, damp, rafLoop, smoothstep } from "./utils.js";
 
 const params = new URLSearchParams(location.search);
@@ -149,6 +150,8 @@ class App {
     this.cloud.update(1 / 60, 0);
     await this._nextFrame();
     this.ui.hideLoading();
+    // 首屏稳定后，空闲时先把手势模型拉下来，点「开启手势魔法」就不用等
+    this._warmupGestureModel();
 
     // 键盘 / 鼠标事件
     window.addEventListener("resize", () => this.rig.resize());
@@ -454,8 +457,13 @@ class App {
 
     if (kind === "gesture") {
       this._setMode("gesture");
-      // 音乐/画面先就绪，手势模型在后台加载完再接管（首次要下载约 10MB）
-      this.ui.toast("手势模型首次加载需要一点时间，先用鼠标也能玩", 4200);
+      // 模型可能已经预取好了；没好的话一边开摄像头一边显示进度
+      this.ui.toast(
+        mediaPipeReady()
+          ? "手势已就绪 · 把手掌放到镜头前"
+          : "手势模型还在下载 · 进度在右下角，先用鼠标也能玩",
+        3600
+      );
       this._applyMusic().catch(() => {});
       const ok = await this.tracker.start();
       if (!ok) {
@@ -468,6 +476,18 @@ class App {
       await this._applyMusic();
     }
     this.ui.setLoading(1);
+  }
+
+  // 空闲时预取手势模型（首屏稳定后再开始，避免和照片解码抢带宽）
+  _warmupGestureModel() {
+    subscribeMediaPipeProgress((p) => this.ui.setModelStatus(p));
+    const conn = navigator.connection || {};
+    if (conn.saveData) return;
+    if (["slow-2g", "2g", "3g"].includes(conn.effectiveType)) return;
+    setTimeout(() => {
+      if (this.started || mediaPipeReady()) return;
+      preloadMediaPipe().catch(() => {});
+    }, 1600);
   }
 
   _setMode(mode) {
