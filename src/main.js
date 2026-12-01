@@ -43,16 +43,24 @@ const DEFAULTS = {
   preview: false,
 };
 
+// 旧版本（私人版）和公开版如果部署在同一个域名下，localStorage 是共享的。
+// 这里做一层兜底：万一读到私人版留下的祝福语，自动退回公开版的默认文案。
+const PERSONAL_PATTERN = /悦悦|替我记(得|著)|一起走过/;
+
 function loadSettings() {
   try {
     const raw = localStorage.getItem(CONFIG.storageKey);
     if (!raw) return { ...DEFAULTS };
     const parsed = JSON.parse(raw);
+    let greeting = parsed.greeting || DEFAULTS.greeting;
+    let sub = parsed.sub ?? DEFAULTS.sub;
+    if (PERSONAL_PATTERN.test(greeting)) greeting = DEFAULTS.greeting;
+    if (PERSONAL_PATTERN.test(sub)) sub = DEFAULTS.sub;
     return {
       ...DEFAULTS,
       ...parsed,
-      greeting: parsed.greeting || DEFAULTS.greeting,
-      sub: parsed.sub ?? DEFAULTS.sub,
+      greeting,
+      sub,
       mood: clamp(Number(parsed.mood) || 0, 0, MOODS.length - 1),
     };
   } catch {

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // 手势模型的资源加载
 // - 国内镜像优先（npmmirror 的 wasm、jsDelivr 的模型文件），本地文件兜底
 // - 带百分比进度、超时与自动换源
@@ -46,7 +46,7 @@ const SOURCES = {
 };
 
 const TOTAL = Object.values(SOURCES).reduce((sum, a) => sum + a.expect, 0);
-const CACHE_NAME = "aurora-noel-mp-v1";
+const CACHE_NAME = "aurora-noel-public-mp-v1";
 
 const state = {
   promise: null,

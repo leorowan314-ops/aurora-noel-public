@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // DOM 拍立得照片层：环绕圣诞树 / 星河中漂浮 / 手势抓取
 // ============================================================
 import * as THREE from "three";
@@ -97,7 +97,7 @@ function buildGalaxyAnchorsNarrow(count) {
 }
 
 // ── 用户上传照片的本地持久化（IndexedDB，刷新不丢） ─────────────
-const UPLOAD_DB = "aurora-noel-photos";
+const UPLOAD_DB = "aurora-noel-public-photos";
 const UPLOAD_STORE = "uploads";
 
 function openUploadDB() {

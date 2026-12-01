@@ -29,7 +29,9 @@ export const CONFIG = {
     text: "圣诞快乐！",
     sub: "一片会回应你手势的极光星夜",
   },
-  storageKey: "aurora-noel-settings-v1",
+  // 注意：公开版与私人版如果不巧部署在同一个域名（*.github.io）下，
+  // localStorage 是「按域名共享」的，必须用独立的 key，否则会读到私人版保存的祝福语。
+  storageKey: "aurora-noel-public-settings-v1",
   hand: {
     wasmBase: "assets/mediapipe/wasm",
     model: "assets/mediapipe/hand_landmarker.task",
