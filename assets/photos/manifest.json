@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "note": "公开版：只有 8 只空相框（slot）。访客在浏览器里添加的照片不会写进这里，只存 IndexedDB。",
+  "photos": [
+    { "id": "s01", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 1, "slot": true },
+    { "id": "s02", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 2, "slot": true },
+    { "id": "s03", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 3, "slot": true },
+    { "id": "s04", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 4, "slot": true },
+    { "id": "s05", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 5, "slot": true },
+    { "id": "s06", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 6, "slot": true },
+    { "id": "s07", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 7, "slot": true },
+    { "id": "s08", "file": "slot.jpg", "src": "assets/photos/slot.jpg", "w": 900, "h": 1200, "aspect": 0.75, "place": "", "caption": "", "featured": false, "order": 8, "slot": true }
+  ]
+}

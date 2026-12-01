@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#050a16" />
+<title>Aurora Noel · 极光圣诞树</title>
+<meta name="description" content="一棵会回应你手势的极光圣诞树：张开手掌，树打开、空相框浮出来，把你的照片放进去。照片只保存在你自己的浏览器里。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://leorowan314-ops.github.io/aurora-noel-public/" />
+<meta property="og:title" content="Aurora Noel · 极光圣诞树" />
+<meta property="og:description" content="张开手掌，圣诞树打开、空相框浮出来；握拳收拢；捏住相框拖动，捏一下放大。把你的照片放进去，只存在你的浏览器里。" />
+<meta property="og:image" content="https://leorowan314-ops.github.io/aurora-noel-public/assets/share.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/photos/favicon.png" />
+<link rel="apple-touch-icon" href="assets/photos/favicon.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app" class="app">
+
+  <canvas id="scene" class="scene-canvas" aria-label="极光下的圣诞树"></canvas>
+
+  <!-- 拍立得照片层（DOM，保证照片清晰并支持拖拽） -->
+  <div id="photoCloud" class="photo-cloud"></div>
+
+  <!-- 手势光标 -->
+  <div id="handCursor" class="hand-cursor" hidden aria-hidden="true">
+    <span class="hc-ring"></span>
+    <span class="hc-dot"></span>
+    <span class="hc-pinch"></span>
+  </div>
+
+  <!-- 点击/捏合涟漪 -->
+  <div id="rippleLayer" class="ripple-layer" aria-hidden="true"></div>
+
+  <!-- ─────────── HUD ─────────── -->
+  <div id="hud" class="hud">
+    <header class="hud-corner hud-left">
+      <div class="brand">
+        <span class="brand-snow">❄</span>
+        <span class="brand-name">Aurora&nbsp;Noel</span>
+      </div>
+
+      <h1 class="headline">Merry Christmas</h1>
+      <p class="tagline" id="greetingSub">一片会回应你手势的极光星夜</p>
+
+      <div class="countdown-block">
+        <div class="countdown-label">距离 <span id="cdYear">2026</span> 年圣诞节</div>
+        <div class="countdown" id="countdown">
+          <div class="cd-cell"><b id="cdDays">29</b><span>天</span></div>
+          <i class="cd-sep">:</i>
+          <div class="cd-cell"><b id="cdHours">09</b><span>时</span></div>
+          <i class="cd-sep">:</i>
+          <div class="cd-cell"><b id="cdMins">15</b><span>分</span></div>
+          <i class="cd-sep">:</i>
+          <div class="cd-cell"><b id="cdSecs">32</b><span>秒</span></div>
+        </div>
+      </div>
+
+      <div class="player" id="player">
+        <button class="player-btn" id="btnPlayer" type="button" aria-label="播放或暂停音乐">
+          <span class="eq" id="eqBars"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <div class="player-meta">
+          <span class="player-title">雪夜八音盒</span>
+          <span class="player-sub" id="playerSub">轻点开启音乐</span>
+        </div>
+      </div>
+
+      <div class="greeting-wrap">
+        <p class="greeting" id="greeting">圣诞快乐！</p>
+      </div>
+    </header>
+
+    <div class="hud-corner hud-right">
+      <div class="status" id="status" data-state="idle">
+        <i class="status-dot"></i><span id="statusText">手势待开启</span>
+      </div>
+      <nav class="toolbar" aria-label="工具">
+        <button class="tool" id="btnUpload" type="button" data-tip="添加照片">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15.5l-5-5L5 21"/><path d="M17.5 3v4M15.5 5h4"/></svg>
+        </button>
+        <button class="tool" id="btnMyPhotos" type="button" data-tip="我的照片">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 15.5l-4.5-4.5L8 20"/><path d="M15.5 2.5v3M14 4h3"/></svg>
+        </button>
+        <button class="tool" id="btnMusic" type="button" data-tip="音乐开关">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        </button>
+        <button class="tool" id="btnScene" type="button" data-tip="切换场景">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+        </button>
+        <button class="tool" id="btnFullscreen" type="button" data-tip="全屏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+        <button class="tool" id="btnHelp" type="button" data-tip="操作指南">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1 .9-1 1.6v.5"/><path d="M12 17.2h.01"/></svg>
+        </button>
+        <button class="tool" id="btnSettings" type="button" data-tip="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+        </button>
+      </nav>
+    </div>
+
+    <div class="hud-corner hud-bottom-left">
+      <div class="hint" id="hint">
+        <span class="hint-ico">🖐</span>
+        <span id="hintText">张开手掌 · 圣诞树打开，照片飞出来</span>
+      </div>
+      <div class="hint-sub" id="hintSub">握拳收拢 · 捏住照片拖动 · 捏一下放大</div>
+    </div>
+
+    <div class="hud-corner hud-bottom-right">
+      <button class="mode-btn" id="btnToggleGalaxy" type="button">
+        <span class="mode-ico" id="modeIcon">✦</span>
+        <span class="mode-text" id="modeText">散作星河</span>
+        <span class="mode-key">空格</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─────────── 手势模式：右下角摄像头预览 ─────────── -->
+  <div id="camDock" class="cam-dock" aria-hidden="true">
+    <canvas id="camDockCanvas" width="160" height="120"></canvas>
+    <div class="cam-dock-meta">
+      <span id="camDockStatus">正在唤醒手势…</span>
+      <button id="camDockToggle" class="cam-dock-toggle" type="button" aria-label="收起摄像头预览">–</button>
+    </div>
+  </div>
+
+  <!-- ─────────── 开始引导 ─────────── -->
+  <section id="startOverlay" class="overlay start-overlay">
+    <div class="start-glow"></div>
+    <div class="start-card">
+      <div class="start-emblem">❄</div>
+      <div class="start-kicker">A LITTLE WINTER GIFT · 2026</div>
+      <h2 class="start-title">Merry<br /><em>Christmas</em></h2>
+      <p class="start-sub">一片会回应你手势的极光星夜<br /><span id="startPhotoCount">八只空相框</span>，一棵圣诞树，等你的照片</p>
+      <div class="start-tutorial" id="gestureTutorial" aria-label="手势玩法">
+        <div class="tut-item"><span class="tut-ico">🖐</span><b>张开手掌</b><em>圣诞树打开，空相框浮出来</em></div>
+        <div class="tut-item"><span class="tut-ico">✊</span><b>握拳</b><em>树收拢，变回一棵安静的树</em></div>
+        <div class="tut-item"><span class="tut-ico">🤏</span><b>捏住拖动</b><em>拎起一只相框，摆到喜欢的位置</em></div>
+        <div class="tut-item"><span class="tut-ico">👆</span><b>捏一下 / 轻点</b><em>把照片放大到眼前细看</em></div>
+      </div>
+      <div class="start-actions">
+        <button class="btn btn-primary" id="btnStartGesture" type="button">
+          <span class="btn-ico">🖐</span> 开启手势魔法
+        </button>
+        <button class="btn btn-ghost" id="btnStartPointer" type="button">仅用鼠标 / 触摸</button>
+      </div>
+      <p class="start-note" id="startNote">
+        开启手势需要摄像头权限 · 画面只在本机处理，不会上传<br />
+        没有摄像头？点「仅用鼠标 / 触摸」，一样能玩
+      </p>
+      <p class="start-note file-note">
+        你现在是双击本地文件打开的：照片还能看，但摄像头与手势会被浏览器限制。<br />
+        想用手势 → 用线上网址打开；想自己部署 → 看仓库里的 README。
+      </p>
+    </div>
+    <div class="start-footer" id="startFooter">Aurora Noel · 2026 冬 · 照片只留在你自己的浏览器里</div>
+  </section>
+
+  <!-- ─────────── 设置抽屉 ─────────── -->
+  <aside id="settingsPanel" class="settings" aria-label="设置">
+    <div class="settings-head">
+      <div>
+        <div class="settings-kicker">SETTINGS</div>
+        <h3>小设置</h3>
+      </div>
+      <button class="icon-btn" id="btnCloseSettings" type="button" aria-label="关闭设置">✕</button>
+    </div>
+
+    <div class="settings-body">
+      <label class="field">
+        <span class="field-label">祝福语</span>
+        <input id="inputGreeting" class="text-input" type="text" maxlength="28" placeholder="圣诞快乐！" />
+        <span class="field-hint">会显示在标题下方，只保存在这台设备上</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">副标题</span>
+        <input id="inputSub" class="text-input" type="text" maxlength="42" placeholder="一片会回应你手势的极光星夜" />
+      </label>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">音乐</span>
+          <label class="switch"><input type="checkbox" id="checkMusic" checked /><i></i></label>
+        </div>
+        <input id="rangeVolume" class="range" type="range" min="0" max="100" value="70" />
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">手势灵敏度</span>
+          <output id="outSensitivity">1.0×</output>
+        </div>
+        <input id="rangeSensitivity" class="range" type="range" min="60" max="160" value="100" />
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">照片大小</span>
+          <output id="outPhotoSize">1.00×</output>
+        </div>
+        <input id="rangePhotoSize" class="range" type="range" min="70" max="140" value="100" />
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">雪花密度</span>
+          <output id="outSnow">中</output>
+        </div>
+        <input id="rangeSnow" class="range" type="range" min="0" max="2" step="1" value="1" />
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">自动旋转</span>
+          <label class="switch"><input type="checkbox" id="checkAutoRotate" /><i></i></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <span class="field-label">摄像头预览</span>
+          <label class="switch"><input type="checkbox" id="checkPreview" /><i></i></label>
+        </div>
+        <div class="preview-box" id="previewBox">
+          <video id="previewVideo" playsinline muted></video>
+          <span class="preview-tip">摄像头画面仅在本机处理</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">场景氛围</span>
+        <div class="mood-row" id="moodRow">
+          <button class="mood" data-mood="0" type="button"><i style="--c1:#39f6e0;--c2:#2a5cff"></i>极光</button>
+          <button class="mood" data-mood="1" type="button"><i style="--c1:#9b7bff;--c2:#ff5fa2"></i>雪夜</button>
+          <button class="mood" data-mood="2" type="button"><i style="--c1:#ffd98a;--c2:#ff9d5c"></i>暖星</button>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn btn-ghost small" id="btnResetPhotos" type="button">重置照片位置</button>
+        <button class="btn btn-ghost small" id="btnRestartCamera" type="button">重新开启手势</button>
+      </div>
+
+      <p class="settings-note" id="settingsNote">
+        照片只保存在你自己的浏览器里（IndexedDB），不会上传到任何服务器。<br />
+        想换照片：点右上角「添加照片」，或在「我的照片」里替换、删除、改说明。
+      </p>
+    </div>
+  </aside>
+
+  <!-- ─────────── 照片查看 ─────────── -->
+  <section id="photoViewer" class="photo-viewer" aria-label="查看照片" aria-hidden="true">
+    <div class="photo-viewer-backdrop" id="photoViewerBackdrop"></div>
+    <figure class="photo-viewer-card" id="photoViewerCard">
+      <img id="photoViewerImg" alt="" />
+      <figcaption>
+        <b id="photoViewerTitle"></b>
+        <span id="photoViewerSub"></span>
+      </figcaption>
+    </figure>
+    <button class="icon-btn photo-viewer-close" id="btnCloseViewer" type="button" aria-label="关闭">✕</button>
+  </section>
+
+  <!-- ─────────── 操作指南 ─────────── -->
+  <section id="helpPanel" class="help-panel" aria-label="操作指南" aria-hidden="true">
+    <div class="help-card">
+      <div class="help-head">
+        <div>
+          <div class="settings-kicker">GUIDE</div>
+          <h3>操作指南</h3>
+        </div>
+        <button class="icon-btn" id="btnCloseHelp" type="button" aria-label="关闭">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><b>拖动画面</b><span>让镜头绕圣诞树旋转，松手还会带着一点惯性</span></li>
+        <li><b>滚轮 / 双指</b><span>拉近或推远，看看树上的小彩球</span></li>
+        <li><b>按住画面 / 空格</b><span>整棵树会散成星河，空相框飞到眼前；再按一次收回来</span></li>
+        <li><b>添加照片</b><span>右上角「添加照片」，挑张照片放进空相框；点「我的照片」可以替换、删除、改说明</span></li>
+        <li><b>轻点照片</b><span>放大到屏幕中央，慢慢看；再点一下或按 Esc 关闭</span></li>
+        <li><b>手势模式</b><span>张开手掌 → 树打开、空相框浮出；握拳 → 收拢；捏住相框可拖动；捏一下放大</span></li>
+      </ul>
+      <p class="help-keys" id="helpKeys">空格 星河 · F 全屏 · M 音乐 · S 设置 · U 添加照片 · Esc 关闭面板</p>
+    </div>
+  </section>
+
+  <!-- ─────────── 我的照片（本地 IndexedDB） ─────────── -->
+  <section id="myPhotosPanel" class="help-panel photos-panel" aria-label="我的照片" aria-hidden="true">
+    <div class="help-card">
+      <div class="help-head">
+        <div>
+          <div class="settings-kicker">MY PHOTOS</div>
+          <h3>我的照片</h3>
+        </div>
+        <button class="icon-btn" id="btnCloseMyPhotos" type="button" aria-label="关闭">✕</button>
+      </div>
+      <p class="photos-tip">照片只保存在这台设备的浏览器里，不会上传。当前 <b id="myPhotosCount">0</b> 张。</p>
+      <div class="photos-list" id="myPhotosList"></div>
+      <p class="photos-empty" id="myPhotosEmpty">还没有照片。点右上角「添加照片」，挑一张放进空相框吧。</p>
+      <p class="help-keys">替换 / 删除即时生效 · 清理浏览器数据会一起消失</p>
+    </div>
+  </section>
+
+  <!-- 加载与提示 -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-snow">❄</div>
+    <div class="loading-title">Aurora Noel</div>
+    <div class="loading-bar"><i id="loadingBar"></i></div>
+    <div class="loading-tip" id="loadingTip">正在点亮极光…</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple hidden />
+  <video id="webcam" class="webcam-video" playsinline muted></video>
+</div>
+<script src="assets/photos/manifest.js"></script>
+<script>
+  // 单文件版资源较大，页面会先出现、app 稍后才就绪；这期间点「开始」先记下来，就绪后自动进入。
+  window.__pendingStart = null;
+  document.addEventListener(
+    "click",
+    function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("#btnStartGesture, #btnStartPointer") : null;
+      if (b && !window.__xmasApp) {
+        window.__pendingStart = b.id === "btnStartGesture" ? "gesture" : "pointer";
+      }
+    },
+    true
+  );
+</script>
+<script src="dist/app.js"></script>
+</body>
+</html>
