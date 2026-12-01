@@ -482,12 +482,13 @@ class App {
   _warmupGestureModel() {
     subscribeMediaPipeProgress((p) => this.ui.setModelStatus(p));
     const conn = navigator.connection || {};
+    // effectiveType 在部分浏览器/移动网络下会误报成 3g，这里只信 saveData 与极低的 downlink
     if (conn.saveData) return;
-    if (["slow-2g", "2g", "3g"].includes(conn.effectiveType)) return;
+    if (typeof conn.downlink === "number" && conn.downlink > 0 && conn.downlink < 0.4) return;
     setTimeout(() => {
       if (this.started || mediaPipeReady()) return;
       preloadMediaPipe().catch(() => {});
-    }, 1600);
+    }, 1200);
   }
 
   _setMode(mode) {
