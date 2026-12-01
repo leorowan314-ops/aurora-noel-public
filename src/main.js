@@ -480,6 +480,8 @@ class App {
 
   // 空闲时预取手势模型（首屏稳定后再开始，避免和照片解码抢带宽）
   _warmupGestureModel() {
+    // 离线单文件已经把模型内联进来了，不需要再联网
+    if (window.__AURORA_MP_EMBEDDED__) return;
     subscribeMediaPipeProgress((p) => this.ui.setModelStatus(p));
     const conn = navigator.connection || {};
     // effectiveType 在部分浏览器/移动网络下会误报成 3g，这里只信 saveData 与极低的 downlink
