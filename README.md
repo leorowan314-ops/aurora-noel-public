@@ -2,9 +2,32 @@
 
 一棵会回应你手势的极光圣诞树。冬天、雪地、极光、礼物，还有八只等你放照片的空相框。
 
-**在线体验**：https://leorowan314-ops.github.io/aurora-noel-public/
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-6fe8ff?style=flat-square&logo=githubpages)](https://leorowan314-ops.github.io/aurora-noel-public/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6fe8ff?style=flat-square)](LICENSE)
+[![Three.js](https://img.shields.io/badge/Three.js-r187-000000?style=flat-square&logo=three.js)](https://threejs.org/)
+[![No backend](https://img.shields.io/badge/backend-none-45f2c3?style=flat-square)](#隐私)
+[![Photos local](https://img.shields.io/badge/photos-local_only-ffc46b?style=flat-square)](#隐私)
+
+**在线体验**：<https://leorowan314-ops.github.io/aurora-noel-public/>
 
 不需要注册、不需要上传、不需要后端。打开网页就能玩，照片只留在你自己的浏览器里。
+
+<p align="center">
+  <img src="docs/preview/hero.webp" alt="圣诞树打开后的星河视图：八只金色金属相框漂在星尘里，其中六只放着照片，两只还是空相框" width="100%">
+</p>
+<p align="center"><sub>01 / 树打开的时候 —— 整棵树散成星河，八只金色相框浮在里面</sub></p>
+
+## 效果
+
+| 开始页 · 四条手势教程 | 「我的照片」· 改说明 / 替换 / 删除 |
+| --- | --- |
+| <img src="docs/preview/start.webp" alt="开始页：Merry Christmas、四条手势教程与两个开始按钮" width="100%"> | <img src="docs/preview/myphotos.webp" alt="我的照片面板：列表里每张照片都可以改说明、替换或删除" width="100%"> |
+
+| 点开一张 · 放大细看 | 手机 · 一样能玩 |
+| --- | --- |
+| <img src="docs/preview/viewer.webp" alt="照片查看器：一张雪山照片被放大到画面中央，下面写着说明" width="100%"> | <img src="docs/preview/mobile.webp" alt="手机上的树打开状态：竖屏里八只相框排成一片" width="300"> |
+
+> 截图里的风景照只是演示用的示例图片（来自 [Unsplash](https://unsplash.com)），不随页面发布。你自己添加的照片只存在你的浏览器里，不会出现在这个仓库或任何服务器上。
 
 ---
 
@@ -107,6 +130,7 @@ src/config.js         文案与参数
 assets/photos/        空相框占位图 + manifest
 assets/mediapipe/     手势模型与 wasm（离线）
 assets/fonts/         衬线字体
+docs/preview/         README 里的效果图（WebP）
 tools/                构建 / 本地服务 / manifest 生成
 ```
 
